@@ -37,12 +37,10 @@ public class MapaMetro {
     private String normalizeString(String input) {
         if (input == null) return null;
         String normalized = Normalizer.normalize(input, Normalizer.Form.NFD);
-        // Remove acentos e converte para minúsculas
         return normalized.replaceAll("\\p{InCombiningDiacriticalMarks}+", "").toLowerCase();
     }
 
     private String encontrarNomeEstacao(String nomeNormalizado) {
-        // Usa o getter do Grafo
         for (Vertice<String> v : grafo.getVertices()) {
             String nomeReal = v.getDado();
             if (normalizeString(nomeReal).equals(nomeNormalizado)) {

@@ -2,13 +2,6 @@ package org.example.view;
 
 import org.example.model.MapaMetro;
 
-/*
- * Importações:
- * - javax.swing / java.awt: componentes e utilitários gráficos (painel, imagens, cores, etc.).
- * - java.awt.event: tratamento de eventos de mouse.
- * - java.awt.geom.Point2D: utilitário geométrico usado para efeitos visuais (gradiente radial).
- * - java.util.HashMap / List: coleções usadas para mapear estações e armazenar rotas.
- */
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -19,70 +12,42 @@ import java.util.List;
 
 public class PainelMapaClicavel extends JPanel {
 
-    
     private Image imagemDoMapa;
     private MapaMetro mapaMetro;
-
-    // Área de texto na view onde mensagens e resultados são exibidos
     private JTextArea areaResultado;
-
-    // Mapeia o nome da estação para suas coordenadas na imagem original (sistema de coordenadas da imagem)
     private HashMap<String, Point> coordenadasEstacoes;
-
-    // Estados do clique: origem (primeiro clique) e destino (segundo clique)
     private String estacaoOrigem;
     private String estacaoDestino;
-
-    // Rota calculada (lista de nomes de estações) após a chamada ao mapaMetro.calcularRota(...)
-    private List<String> rotaCalculada; 
+    private List<String> rotaCalculada;
     private int imgRenderX, imgRenderY, imgRenderW, imgRenderH;
 
-    // Caminho relativo (no projeto) para o arquivo de imagem do mapa. Pode ser alterado conforme a estrutura do projeto.
     private final String NOME_IMAGEM_MAPA = "src/mTunado.jpg";
 
     public PainelMapaClicavel(MapaMetro mapa, JTextArea areaResultado) {
-        // Guarda referências passadas pelo construtor
         this.mapaMetro = mapa;
         this.areaResultado = areaResultado;
 
-        // Inicializa a estrutura de coordenadas e estados de seleção
         this.coordenadasEstacoes = new HashMap<>();
-        this.estacaoOrigem = null; 
-        this.estacaoDestino = null; 
-        this.rotaCalculada = null; 
+        this.estacaoOrigem = null;
+        this.estacaoDestino = null;
+        this.rotaCalculada = null;
 
-        // -------------------------
-        // Carrega a imagem do mapa
-        // -------------------------
-        // O código tenta criar um ImageIcon a partir do caminho e extrair a Image.
-        // Em alguns casos a imagem pode não carregar corretamente (arquivo ausente ou recurso inválido).
-        // Por isso há verificações e um bloco catch que atualiza a área de resultado em caso de falha.
         try {
-            // Cria um ImageIcon e obtém um Image (objeto que podemos desenhar)
             this.imagemDoMapa = new ImageIcon(NOME_IMAGEM_MAPA).getImage();
 
-            // Verifica rapidamente se a imagem parece válida
             if (imagemDoMapa != null) {
-                // A linha abaixo reconstrói um ImageIcon a partir da imagem — é redundante,
-                // mas foi preservada para ficar fiel ao código original.
                 new ImageIcon(imagemDoMapa).getImage();
 
-                // getWidth(null) retorna -1 quando a imagem não foi completamente carregada.
-                // Nesse caso, lançamos uma exceção para tratar o erro no catch.
                 if (imagemDoMapa.getWidth(null) == -1) {
                     throw new Exception("Falha ao carregar a imagem (getWidth = -1)");
                 }
             } else {
-                // Se a construção do ImageIcon retornou null por algum motivo, trata como erro.
                 throw new Exception("ImageIcon retornou nulo.");
             }
         } catch (Exception e) {
-            // Em caso de erro ao carregar a imagem, zera a referência e avisa o usuário
             this.imagemDoMapa = null;
             areaResultado.setText("Erro ao carregar a imagem '" + NOME_IMAGEM_MAPA + "': " + e.getMessage());
         }
-
-        // Linha 1 - Azul
 
         coordenadasEstacoes.put("Tucuruvi", new Point(946, 486));
         coordenadasEstacoes.put("Parada Inglesa", new Point(946, 515));
@@ -108,7 +73,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Conceição", new Point(946, 1432));
         coordenadasEstacoes.put("Jabaquara", new Point(946, 1461));
 
-        // Linha 2 - Verde
         coordenadasEstacoes.put("Vila Madalena", new Point(670, 920));
         coordenadasEstacoes.put("Sumaré", new Point(699, 949));
         coordenadasEstacoes.put("Clínicas", new Point(727, 978));
@@ -124,7 +88,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Tamanduateí", new Point(1290, 1080));
         coordenadasEstacoes.put("Vila Prudente", new Point(1309, 1043));
 
-        // Linha 3 - Vermelha
         coordenadasEstacoes.put("Palmeiras-Barra Funda", new Point(793, 775));
         coordenadasEstacoes.put("Marechal Deodoro", new Point(819, 848));
         coordenadasEstacoes.put("Santa Cecília", new Point(838, 868));
@@ -144,7 +107,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Artur Alvim", new Point(1407, 864));
         coordenadasEstacoes.put("Corinthians-Itaquera", new Point(1438, 854));
 
-        // Linha 4 - Amarela
         coordenadasEstacoes.put("Luz", new Point(946, 804));
         coordenadasEstacoes.put("República", new Point(878, 900));
         coordenadasEstacoes.put("Higienópolis-Mackenzie", new Point(819, 950));
@@ -157,7 +119,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("São Paulo-Morumbi", new Point(364, 1048));
         coordenadasEstacoes.put("Vila Sônia-Talita de Castro", new Point(311, 1048));
 
-        // Linha 5 - Lilás
         coordenadasEstacoes.put("Capão Redondo", new Point(303, 1402));
         coordenadasEstacoes.put("Campo Limpo", new Point(363, 1402));
         coordenadasEstacoes.put("Vila das Belezas", new Point(415, 1402));
@@ -176,7 +137,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Santa Cruz", new Point(945, 1298));
         coordenadasEstacoes.put("Chácara Klabin", new Point(1029, 1238));
 
-        // Linha 7 - Rubi
         coordenadasEstacoes.put("Jundiaí", new Point(331, 378));
         coordenadasEstacoes.put("Várzea Paulista", new Point(427, 378));
         coordenadasEstacoes.put("Campo Limpo Paulista", new Point(515, 378));
@@ -197,7 +157,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Luz", new Point(946, 804));
         coordenadasEstacoes.put("Brás", new Point(1069, 854));
 
-        // Linha 8 - Diamante
         coordenadasEstacoes.put("Amador Bueno", new Point(88, 785));
         coordenadasEstacoes.put("Ambuita", new Point(114, 785));
         coordenadasEstacoes.put("Santa Rita", new Point(138, 785));
@@ -222,7 +181,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Palmeiras-Barra Funda", new Point(793, 775));
         coordenadasEstacoes.put("Júlio Prestes", new Point(835, 805));
 
-        // Linha 9 - Esmeralda
         coordenadasEstacoes.put("Varginha", new Point(543, 1650));
         coordenadasEstacoes.put("Mendes-Vila Natal", new Point(543, 1618));
         coordenadasEstacoes.put("Grajaú", new Point(543, 1585));
@@ -246,7 +204,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Osasco", new Point(493, 805));
 
 
-        // Linha 10 - Turquesa
         coordenadasEstacoes.put("Rio Grande da Serra", new Point(1610, 1400));
         coordenadasEstacoes.put("Ribeirão Pires", new Point(1571, 1361));
         coordenadasEstacoes.put("Guapituba", new Point(1545, 1336));
@@ -262,7 +219,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Brás", new Point(1069, 854));
 
 
-        // Linha 11 - Coral
         coordenadasEstacoes.put("Palmeiras-Barra Funda", new Point(793, 775));
         coordenadasEstacoes.put("Luz", new Point(946, 804));
         coordenadasEstacoes.put("Brás", new Point(1069, 854));
@@ -281,7 +237,6 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Mogi das Cruzes", new Point(1748, 784));
         coordenadasEstacoes.put("Estudantes", new Point(1776, 784));
 
-        // Linha 12 - Safira
         coordenadasEstacoes.put("Brás", new Point(1069, 854));
         coordenadasEstacoes.put("Tatuapé", new Point(1184, 864));
         coordenadasEstacoes.put("Engenheiro Goulart", new Point(1252, 764));
@@ -296,13 +251,11 @@ public class PainelMapaClicavel extends JPanel {
         coordenadasEstacoes.put("Aracaré", new Point(1602, 752));
         coordenadasEstacoes.put("Calmon Viana", new Point(1638, 778));
 
-        // Linha 13 - Jade
         coordenadasEstacoes.put("Engenheiro Goulart", new Point(1252, 764));
         coordenadasEstacoes.put("Guarulhos-Cecap", new Point(1528, 398));
         coordenadasEstacoes.put("Aeroporto-Guarulhos", new Point(1528, 326));
 
 
-        // Linha 15 - Prata
         coordenadasEstacoes.put("Vila Prudente", new Point(1309, 1043));
         coordenadasEstacoes.put("Oratório", new Point(1347, 1043));
         coordenadasEstacoes.put("São Lucas", new Point(1382, 1043));
@@ -317,34 +270,31 @@ public class PainelMapaClicavel extends JPanel {
 
         
 
-        // --- "Controller" do Clique no Mapa ---
         this.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 Point cliqueNaTela = e.getPoint();
-                System.out.println("Clique na TELA em: (" + cliqueNaTela.x + ", " + cliqueNaTela.y + ")"); // Debug
+                System.out.println("Clique na TELA em: (" + cliqueNaTela.x + ", " + cliqueNaTela.y + ")");
 
                 Point cliqueNaImagem = traduzirCliqueTelaParaImagem(cliqueNaTela);
                 if (cliqueNaImagem == null) {
-                    System.out.println("--> Clicou fora da imagem."); // Debug
+                    System.out.println("--> Clicou fora da imagem.");
                     return;
                 }
 
-                System.out.println("--> Traduzido para IMAGEM em: (" + cliqueNaImagem.x + ", " + cliqueNaImagem.y + ")"); // Debug
+                System.out.println("--> Traduzido para IMAGEM em: (" + cliqueNaImagem.x + ", " + cliqueNaImagem.y + ")");
 
                 String estacaoClicada = encontrarEstacaoProxima(cliqueNaImagem);
 
                 if (estacaoClicada != null) {
-                    System.out.println("==> ESTAÇÃO ENCONTRADA: " + estacaoClicada); // Debug
+                    System.out.println("==> ESTAÇÃO ENCONTRADA: " + estacaoClicada);
                     processarClique(estacaoClicada);
                 } else {
-                    System.out.println("--> Nenhuma estação próxima o suficiente."); // Debug
+                    System.out.println("--> Nenhuma estação próxima o suficiente.");
                 }
             }
         });
     }
-
-    // --- MÉTODOS DE TRADUÇÃO DE COORDENADAS ---
 
     private Point traduzirCliqueTelaParaImagem(Point cliqueTela) {
         if (imagemDoMapa == null || imgRenderW <= 0 || imgRenderH <= 0) {
@@ -378,12 +328,10 @@ public class PainelMapaClicavel extends JPanel {
         return new Point(telaX, telaY);
     }
 
-    // --- MÉTODOS DE LÓGICA  ---
-
     private String encontrarEstacaoProxima(Point pontoClicadoNaImagem) {
         String estacaoMaisProxima = null;
         double menorDistancia = Double.MAX_VALUE;
-       
+
         final double TOLERANCIA = 15.0;
 
         for (String nomeEstacao : coordenadasEstacoes.keySet()) {
@@ -391,7 +339,7 @@ public class PainelMapaClicavel extends JPanel {
             if (pontoEstacao == null) continue;
             double distancia = pontoClicadoNaImagem.distance(pontoEstacao);
 
-            System.out.println("Debug: Distância de " + pontoEstacao + " ("+nomeEstacao+") = " + distancia); // Debug
+            System.out.println("Debug: Distância de " + pontoEstacao + " ("+nomeEstacao+") = " + distancia);
 
             if (distancia < menorDistancia) {
                 menorDistancia = distancia;
@@ -399,7 +347,7 @@ public class PainelMapaClicavel extends JPanel {
             }
         }
 
-        System.out.println("--> Menor distância: " + menorDistancia + " para " + estacaoMaisProxima); // Debug
+        System.out.println("--> Menor distância: " + menorDistancia + " para " + estacaoMaisProxima);
 
         if (menorDistancia <= TOLERANCIA) {
             return estacaoMaisProxima;
@@ -435,8 +383,6 @@ public class PainelMapaClicavel extends JPanel {
         repaint();
     }
 
-
-    // METODO DE DESENHO
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -449,13 +395,11 @@ public class PainelMapaClicavel extends JPanel {
             return;
         }
 
-        
         int PADDING = 10;
 
         int areaDisponivelW = this.getWidth() - (PADDING * 2);
         int areaDisponivelH = this.getHeight() - (PADDING * 2);
 
-        // 1. Desenha o mapa (fundo)
         if (imagemDoMapa != null && imagemDoMapa.getWidth(null) > 0 && areaDisponivelW > 0 && areaDisponivelH > 0) {
             double imgAspect = (double) imagemDoMapa.getHeight(null) / imagemDoMapa.getWidth(null);
             double panelAspect = (double) areaDisponivelH / areaDisponivelW;
@@ -484,9 +428,7 @@ public class PainelMapaClicavel extends JPanel {
             }
         }
 
-        // 2. Desenha a Rota
         if (rotaCalculada != null && !rotaCalculada.isEmpty()) {
-            // 2a. EFEITO DE LUZ (GLOW)
             for (String nomeEstacao : rotaCalculada) {
                 Point pImagem = coordenadasEstacoes.get(nomeEstacao);
                 if (pImagem == null) continue;
@@ -499,7 +441,6 @@ public class PainelMapaClicavel extends JPanel {
                 g2d.setPaint(paint);
                 g2d.fillOval(pTela.x - (int)radius, pTela.y - (int)radius, (int)radius * 2, (int)radius * 2);
             }
-            // 2b. LINHAS DA ROTA
             g2d.setColor(new Color(255, 0, 80, 180));
             g2d.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             Point pontoTelaAnterior = null;
@@ -514,7 +455,6 @@ public class PainelMapaClicavel extends JPanel {
             }
         }
 
-        // 3. Desenha Marcador de Origem 
         g2d.setStroke(new BasicStroke(3));
         if (estacaoOrigem != null && estacaoDestino == null) {
             Point pImagem = coordenadasEstacoes.get(estacaoOrigem);
